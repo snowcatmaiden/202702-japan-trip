@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="東京2027旅" />
+  <title>2027 東京冬日單人旅｜6日5夜行程・實時天氣・乘車與蛋奶素點餐助手</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sticky Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group" id="brandHomeBtn" role="button" tabindex="0" aria-label="返回首頁">
+        <img src="./icon.svg" alt="Tokyo 2027" class="brand-icon" />
+        <div class="brand-text">
+          <h1>2027 東京冬日單人旅</h1>
+          <p class="brand-sub">02.24 (三) – 03.01 (一)｜6日5夜・山手線東側＆雙音樂會</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="countdown-pill" id="tripCountdownPill">計算中…</span>
+        <button type="button" class="btn-veg-card" id="openVegModalBtn" aria-label="打開蛋奶素日文溝通卡">
+          <span>🇯🇵</span>
+          <span>素食溝通卡</span>
+        </button>
+        <button type="button" class="btn-icon" id="themeToggleBtn" aria-label="切換深色或淺色模式" title="切換深淺色模式">
+          🌙
+        </button>
+      </div>
+    </div>
+
+    <!-- Tablet / Desktop Top Navigation Bar -->
+    <nav class="top-tab-nav" aria-label="主導覽列">
+      <button type="button" class="nav-tab active" data-tab="home">🏠 首頁＆每日天氣</button>
+      <button type="button" class="nav-tab" data-tab="schedule">🗓️ 每日路線＆班次</button>
+      <button type="button" class="nav-tab" data-tab="dining">🍽️ 餐廳＆叫乜食（含後備）</button>
+      <button type="button" class="nav-tab" data-tab="checklist">✅ 應做／檢查清單 <span class="nav-badge" id="topCheckBadge">0%</span></button>
+      <button type="button" class="nav-tab" data-tab="tools">🎷 機場計算／酒店／JBL</button>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="app-main">
+    <!-- TAB 1: HOME (Daily Highlights + Auto Weather) -->
+    <section id="tab-home" class="tab-panel active" aria-label="首頁重點行程與天氣">
+      <!-- Weather Auto-Update Hero Card -->
+      <div class="weather-hero-card">
+        <div class="weather-hero-top">
+          <div>
+            <div class="section-eyebrow">🌤️ 東京天氣自動更新（Open-Meteo 實時連線）</div>
+            <div class="weather-current-row" id="weatherCurrentRow">
+              <span class="weather-loading">正在載入東京最新天氣…</span>
+            </div>
+          </div>
+          <div class="weather-meta-right">
+            <button type="button" class="btn-refresh" id="refreshWeatherBtn">🔄 立即更新</button>
+            <div class="weather-updated-at" id="weatherUpdatedAt">尚未更新</div>
+          </div>
+        </div>
+
+        <div class="weather-strip-title" id="weatherStripTitle">東京未來 7 日實時預報（出發前 14 日起自動對應下方 2/24–3/1 每日行程）</div>
+        <div class="weather-7day-strip" id="weather7DayStrip"></div>
+      </div>
+
+      <!-- Quick Status Strip (Checklist Progress + Booked Hotels Quick Map) -->
+      <div class="home-quick-grid">
+        <div class="quick-status-card" id="jumpToChecklistCard" role="button" tabindex="0">
+          <div class="quick-card-head">
+            <span class="quick-title">✅ 出發準備＆訂位進度</span>
+            <span class="quick-link">打開清單 →</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="homeProgressBar" style="width: 0%"></div>
+          </div>
+          <div class="quick-sub" id="homeProgressText">已完成 0 / 0 項</div>
+        </div>
+
+        <div class="quick-hotels-card">
+          <div class="quick-card-head">
+            <span class="quick-title">🏨 三間下榻酒店一鍵地圖</span>
+            <button type="button" class="btn-inline-link" id="jumpToHotelsBtn">詳細資訊 →</button>
+          </div>
+          <div class="quick-hotel-pills" id="homeHotelPills"></div>
+        </div>
+      </div>
+
+      <!-- Daily Highlights Section -->
+      <div class="section-header-row">
+        <div>
+          <h2 class="section-title">📅 每天重點行程總覽（6日5夜）</h2>
+          <p class="section-desc">點擊任何一日即可查看精確出發時間、乘車路線、餐廳必點菜式與後備名單</p>
+        </div>
+      </div>
+
+      <div class="home-days-grid" id="homeDaysGrid"></div>
+    </section>
+
+    <!-- TAB 2: SCHEDULE (Detailed Day-by-Day Timeline, Trains, Orders, Backups, Google Maps) -->
+    <section id="tab-schedule" class="tab-panel" aria-label="每日詳細路線與時間表">
+      <div class="day-selector-bar" id="daySelectorBar" role="tablist" aria-label="選擇行程日"></div>
+
+      <div class="schedule-split-layout">
+        <!-- Left Sidebar on Tablet/Desktop -->
+        <aside class="day-summary-sidebar" id="daySummarySidebar"></aside>
+
+        <!-- Right Timeline Column -->
+        <div class="day-timeline-column" id="dayTimelineColumn"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DINING (All Primary + Backup Restaurants, What to Order, One-Tap Maps) -->
+    <section id="tab-dining" class="tab-panel" aria-label="餐廳點餐與後備名單">
+      <div class="section-header-row">
+        <div>
+          <h2 class="section-title">🍽️ 蛋奶素餐廳・必點菜式＆後備總覽</h2>
+          <p class="section-desc">已剔除含肉湯蛋包飯（如ポムの樹）及重複意餐（僅 Day 5 晚食 PST 東麻布柴火 Pizza）；每間均附一鍵 Google Map</p>
+        </div>
+        <button type="button" class="btn-primary-outline" id="diningOpenVegBtn">🇯🇵 打開店員素食溝通卡</button>
+      </div>
+
+      <div class="filter-pills" id="diningFilterPills">
+        <button type="button" class="filter-pill active" data-filter="all">全部餐廳</button>
+        <button type="button" class="filter-pill" data-filter="breakfast">🌅 每日早餐店</button>
+        <button type="button" class="filter-pill" data-filter="primary">⭐ 午／晚主選正餐</button>
+        <button type="button" class="filter-pill" data-filter="sweet">🍮 順路甜品・靚茶・JBL啡</button>
+        <button type="button" class="filter-pill" data-filter="backup">🔄 後備餐廳</button>
+      </div>
+
+      <div class="dining-cards-grid" id="diningCardsGrid"></div>
+    </section>
+
+    <!-- TAB 4: CHECKLIST (Interactive To-Do & Packing List) -->
+    <section id="tab-checklist" class="tab-panel" aria-label="應做及檢查清單">
+      <div class="checklist-header-card">
+        <div class="checklist-stats-row">
+          <div>
+            <h2 class="section-title">✅ 應做／預訂／隨身檢查清單</h2>
+            <p class="section-desc">勾選進度自動儲存在你部手機或平板瀏覽器內（離線可用）</p>
+          </div>
+          <div class="checklist-pct-badge" id="checklistPctBadge">0%</div>
+        </div>
+        <div class="progress-bar-wrap large">
+          <div class="progress-bar-fill" id="mainProgressBar" style="width: 0%"></div>
+        </div>
+        <div class="checklist-controls-row">
+          <span id="mainProgressCount" class="quick-sub">已完成 0 項</span>
+          <button type="button" class="btn-text-danger" id="resetChecklistBtn">重設勾選狀態</button>
+        </div>
+
+        <!-- Add Custom Checklist Item -->
+        <form class="add-check-form" id="addCheckForm">
+          <input type="text" id="customCheckInput" placeholder="新增自訂待辦或必帶物品（例如：買明利酒類梅酒、帶轉換插頭）…" maxlength="120" />
+          <button type="submit" class="btn-add-check">＋ 新增</button>
+        </form>
+      </div>
+
+      <div class="checklist-groups-grid" id="checklistGroupsGrid"></div>
+    </section>
+
+    <!-- TAB 5: TOOLS, HOTELS & JBL AUDIO SPOTS -->
+    <section id="tab-tools" class="tab-panel" aria-label="回程機場時間計算器、酒店與古董JBL名店">
+      <!-- Day 6 Airport Departure Calculator -->
+      <div class="tool-card">
+        <div class="section-eyebrow">✈️ Day 6（3月1日 週一）實用工具</div>
+        <h2 class="section-title">回程成田機場（NRT）出發時間＆班次倒推器</h2>
+        <p class="section-desc">選擇你 3月1日 成田起飛時間與交通方式，自動計算幾點結束東銀座散步、返 Dormy Inn 拎篋及搭邊班車（預留約 2.5 小時到機場）</p>
+
+        <div class="calc-controls-grid">
+          <label class="calc-field">
+            <span>成田（NRT）回程起飛時間（已預設你嘅 16:50 航班）</span>
+            <input type="time" id="flightTimeInput" value="16:50" />
+          </label>
+          <label class="calc-field">
+            <span>由 Dormy Inn 銀座往成田方式</span>
+            <select id="airportModeSelect">
+              <option value="bus">的士 5 分鐘去東京站八重洲南口 ➔ TYO-NRT 機場巴士（免搬篋上落地鐵・推薦）</option>
+              <option value="skyliner">東銀座（3號升降機口）日比谷線 ➔ 上野轉 京成 Skyliner（全車對號座）</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="calc-preset-row">
+          <span class="preset-label">回港航班快選：</span>
+          <button type="button" class="chip-btn" data-ftime="16:50">⭐ 16:50 (已訂回程航班)</button>
+          <button type="button" class="chip-btn" data-ftime="13:45">13:45 (UO650)</button>
+          <button type="button" class="chip-btn" data-ftime="14:40">14:40 (UO652)</button>
+          <button type="button" class="chip-btn" data-ftime="15:10">15:10 (HB321)</button>
+        </div>
+
+        <div class="calc-result-box" id="calcResultBox"></div>
+      </div>
+
+      <!-- Full Hotel Details -->
+      <div class="section-header-row" id="hotelsInfoSection" style="margin-top: 1.75rem;">
+        <div>
+          <h2 class="section-title">🏨 5 晚下榻酒店詳細資訊 ＆ 浴場交通</h2>
+        </div>
+      </div>
+      <div class="hotels-detail-grid" id="hotelsDetailGrid"></div>
+
+      <!-- Vintage JBL Jazz Cafes & Bars -->
+      <div class="section-header-row" style="margin-top: 1.75rem;">
+        <div>
+          <h2 class="section-title">🎷 東京古董 JBL 大型銘機 Jazz 喫茶／Bar 收藏庫</h2>
+          <p class="section-desc">註：東京都內目前無公開店常設 JBL 4355（多為私人收藏）；以下為山手線東側順路大型 JBL 銘機及都內唯一雙 15 吋 JBL 4350 店</p>
+        </div>
+      </div>
+      <div class="jbl-cards-grid" id="jblCardsGrid"></div>
+
+      <!-- Subtle Page Footer -->
+      <div id="noteSyncFooter" class="note-sync-footer"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="手機底部導覽列">
+    <button type="button" class="bottom-nav-item active" data-tab="home">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">首頁天氣</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="schedule">
+      <span class="bnav-icon">🗓️</span>
+      <span class="bnav-label">每日路線</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="dining">
+      <span class="bnav-icon">🍽️</span>
+      <span class="bnav-label">餐廳點餐</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="checklist">
+      <span class="bnav-icon">✅</span>
+      <span class="bnav-label">清單 <em id="bottomCheckBadge">0%</em></span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tools">
+      <span class="bnav-icon">🎷</span>
+      <span class="bnav-label">工具/JBL</span>
+    </button>
+  </nav>
+
+  <!-- Fullscreen Modal: Japanese Vegetarian Communication Card -->
+  <div class="modal-backdrop" id="vegModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="vegModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="section-eyebrow">🇯🇵 遞俾店員睇（一鍵放大日文溝通卡）</div>
+          <h3 id="vegModalTitle">蛋奶素（Ovo-lacto Vegetarian）點餐卡</h3>
+        </div>
+        <button type="button" class="btn-close-modal" id="closeVegModalBtn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="veg-card-tabs" id="vegCardTabs"></div>
+      <div class="veg-card-display" id="vegCardDisplay"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Modal: Hotel Information -->
+  <div class="modal-backdrop" id="hotelInfoModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="hotelInfoTitle">
+      <div class="modal-header">
+        <div>
+          <div class="section-eyebrow">🏨 ホテル案内・アクセス</div>
+          <h3 id="hotelInfoTitle">酒店基本資訊</h3>
+        </div>
+        <button type="button" class="btn-close-modal" id="closeHotelInfoBtn" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="veg-card-tabs" id="hotelInfoTabs"></div>
+      <div class="veg-card-display" id="hotelInfoDisplay"></div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

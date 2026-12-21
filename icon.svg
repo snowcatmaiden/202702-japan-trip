@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#1E3A5F"/>
+  <circle cx="184" cy="72" r="28" fill="#F59E0B" opacity="0.9"/>
+  <path d="M36 188 C84 168, 172 168, 220 188 L220 220 L36 220 Z" fill="#0EA5E9" opacity="0.35"/>
+  <path d="M72 184 L128 84 L184 184 Z" fill="#FFFFFF"/>
+  <path d="M105 125 L128 84 L151 125 L139 118 L128 128 L117 118 Z" fill="#BAE6FD"/>
+  <text x="128" y="216" font-family="sans-serif" font-size="26" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">TOKYO 27</text>
+</svg>

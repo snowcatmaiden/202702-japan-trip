@@ -1,0 +1,17 @@
+{
+  "name": "2027 東京冬日單人旅・6日5夜行程助手",
+  "short_name": "東京2027旅",
+  "description": "2027年2月24日–3月1日 東京單人行程・實時天氣・乘車路線・蛋奶素點餐與檢查清單",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#1E3A5F",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
